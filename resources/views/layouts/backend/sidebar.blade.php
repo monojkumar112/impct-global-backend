@@ -68,6 +68,18 @@
                     <span class="link-title">How We Work</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a href={{ route('admin.team_page.edit') }} class="nav-link">
+                    <i class="link-icon" data-feather="users"></i>
+                    <span class="link-title">Team Hero</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href={{ route('admin.team_members.index') }} class="nav-link">
+                    <i class="link-icon" data-feather="user-plus"></i>
+                    <span class="link-title">Team Members</span>
+                </a>
+            </li>
             {{-- <li class="nav-item nav-category">web apps</li>
             <li class="nav-item">
                 <a class="nav-link" data-bs-toggle="collapse" href="#emails" role="button" aria-expanded="false"

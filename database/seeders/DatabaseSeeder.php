@@ -22,5 +22,6 @@ class DatabaseSeeder extends Seeder
         $this->call(HomePageSeeder::class);
         $this->call(AboutPageSeeder::class);
         $this->call(ContactPageSeeder::class);
+        $this->call(TeamPageSeeder::class);
     }
 }

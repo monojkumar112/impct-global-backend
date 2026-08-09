@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\HowWeWorkController;
 use App\Http\Controllers\Admin\HomePageController;
 use App\Http\Controllers\Admin\AboutPageController;
 use App\Http\Controllers\Admin\ContactPageController;
+use App\Http\Controllers\Admin\TeamPageController;
+use App\Http\Controllers\Admin\TeamMemberController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Artisan;
@@ -65,6 +67,9 @@ Route::namespace('App\Http\Controllers')->group(function () {
         Route::put('/about-page', [AboutPageController::class, 'update'])->name('about_page.update');
         Route::get('/contact-page/edit', [ContactPageController::class, 'edit'])->name('contact_page.edit');
         Route::put('/contact-page', [ContactPageController::class, 'update'])->name('contact_page.update');
+        Route::get('/team-page/edit', [TeamPageController::class, 'edit'])->name('team_page.edit');
+        Route::put('/team-page', [TeamPageController::class, 'update'])->name('team_page.update');
+        Route::resource('team_members', TeamMemberController::class)->except('show');
         Route::resource('contact_us', ContactUsController::class);
         Route::get('/subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
         Route::delete('/subscriptions/{id}', [SubscriptionController::class, 'destroy'])->name('subscriptions.destroy');
