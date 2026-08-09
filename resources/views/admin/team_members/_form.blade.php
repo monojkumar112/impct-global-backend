@@ -37,13 +37,14 @@
 </div>
 
 <div class="mb-3">
-    <label class="form-label">Photo (width: 700px, height: 850px)</label>
+    <label class="form-label">Photo (700×850px, max 5MB — JPG / PNG / WebP)</label>
     @if (!empty($member?->image))
         <div class="mb-2">
             <img src="{{ asset($member->image) }}" alt="{{ $member->name }}" style="height: 100px; width: 100px; object-fit: cover; border-radius: 12px;">
         </div>
     @endif
-    <input type="file" name="image" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+    <input type="file" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+    <small class="text-muted">Max size: 5MB. Uploaded images are compressed and saved as WebP.</small>
 </div>
 
 <div class="row">

@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\TeamMember;
 use App\Services\ImageUploadService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class TeamMemberController extends Controller
 {
+    /** Max photo size in kilobytes (5MB). */
+    public const MAX_IMAGE_KB = 5120;
+
     public function __construct(
         protected ImageUploadService $imageUploadService
     ) {
@@ -31,10 +35,7 @@ class TeamMemberController extends Controller
         $validated = $this->validateMember($request);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $this->imageUploadService->upload(
-                $request->file('image'),
-                'uploads/team'
-            );
+            $validated['image'] = $this->uploadAndConvertToWebp($request->file('image'));
         }
 
         $validated['status'] = $validated['status'] ?? 1;
@@ -57,10 +58,7 @@ class TeamMemberController extends Controller
         $validated = $this->validateMember($request);
 
         if ($request->hasFile('image')) {
-            $newImage = $this->imageUploadService->upload(
-                $request->file('image'),
-                'uploads/team'
-            );
+            $newImage = $this->uploadAndConvertToWebp($request->file('image'));
             $this->imageUploadService->delete($team_member->image);
             $validated['image'] = $newImage;
         }
@@ -84,21 +82,57 @@ class TeamMemberController extends Controller
             ->with('success', 'Team member deleted successfully.');
     }
 
+    /**
+     * Convert JPG/PNG/WebP upload to WebP (JPEG fallback if WebP unavailable).
+     */
+    private function uploadAndConvertToWebp($image): string
+    {
+        try {
+            return $this->imageUploadService->upload(
+                $image,
+                'uploads/team',
+                1200,
+                82
+            );
+        } catch (\Throwable $e) {
+            \Log::error('Team member image upload failed', [
+                'message' => $e->getMessage(),
+            ]);
+
+            throw ValidationException::withMessages([
+                'image' => $e->getMessage(),
+            ]);
+        }
+    }
+
     private function validateMember(Request $request): array
     {
-        return $request->validate([
-            'name' => 'required|string|max:255',
-            'designation' => 'required|string|max:255',
-            'initials' => 'nullable|string|max:10',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:' . ImageUploadService::MAX_UPLOAD_KB,
-            'linkedin_url' => 'nullable|url|max:500',
-            'twitter_url' => 'nullable|url|max:500',
-            'facebook_url' => 'nullable|url|max:500',
-            'instagram_url' => 'nullable|url|max:500',
-            'email' => 'nullable|email|max:255',
-            'sort_order' => 'required|integer|min:0',
-            'status' => 'nullable|in:0,1',
-        ]);
+        return $request->validate(
+            [
+                'name' => 'required|string|max:255',
+                'designation' => 'required|string|max:255',
+                'initials' => 'nullable|string|max:10',
+                'image' => [
+                    'nullable',
+                    'file',
+                    'image',
+                    'mimes:jpeg,jpg,png,webp',
+                    'max:' . self::MAX_IMAGE_KB,
+                ],
+                'linkedin_url' => 'nullable|url|max:500',
+                'twitter_url' => 'nullable|url|max:500',
+                'facebook_url' => 'nullable|url|max:500',
+                'instagram_url' => 'nullable|url|max:500',
+                'email' => 'nullable|email|max:255',
+                'sort_order' => 'required|integer|min:0',
+                'status' => 'nullable|in:0,1',
+            ],
+            [
+                'image.image' => 'The file must be an image.',
+                'image.mimes' => 'Only JPG, PNG, and WebP images are allowed.',
+                'image.max' => 'The image may not be greater than 5MB.',
+            ]
+        );
     }
 
     private function makeInitials(string $name): string
